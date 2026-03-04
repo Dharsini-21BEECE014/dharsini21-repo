@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GitHub Repo Events</title>
+    <script>
+        async function fetchEvents() {
+            const res = await fetch("/events");
+            const data = await res.json();
+            const container = document.getElementById("events");
+            container.innerHTML = "";
+
+            data.forEach(event => {
+                let text = "";
+                const time = new Date(event.timestamp).toUTCString();
+
+                if(event.action === "push") {
+                    text = `${event.author} pushed to ${event.to_branch} on ${time}`;
+                } 
+                else if(event.action === "pull_request") {
+                    text = `${event.author} submitted a pull request from ${event.from_branch} to ${event.to_branch} on ${time}`;
+                } 
+                else if(event.action === "merge") {
+                    text = `${event.author} merged branch ${event.from_branch} to ${event.to_branch} on ${time}`;
+                }
+
+                const p = document.createElement("p");
+                p.innerText = text;
+                container.appendChild(p);
+            });
+        }
+
+        setInterval(fetchEvents, 15000);
+        window.onload = fetchEvents;
+    </script>
+</head>
+<body>
+    <h1>GitHub Repository Events</h1>
+    <div id="events"></div>
+</body>
+</html>
